@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Новый заказ{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'order_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> К списку заказов
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header bg-success text-white">
+        <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Создание заказа</h4>
+    </div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label for="id_name" class="form-label">Наименование *</label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                <div class="text-danger small">{{ form.name.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-3">
+                <label for="volume_type" class="form-label">Объём заказа *</label>
+                {{ form.volume_type }}
+            </div>
+            
+            <!-- Поля для единичного заказа -->
+            <div id="single-fields">
+                <div class="mb-3">
+                    <label for="id_description" class="form-label">Описание *</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                    <div class="text-danger small">{{ form.description.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Поля для множественного заказа -->
+            <div id="multiple-fields" style="display: none;">
+                <div class="mb-3">
+                    <label for="id_document" class="form-label">Документ *</label>
+                    {{ form.document }}
+                    {% if form.document.errors %}
+                    <div class="text-danger small">{{ form.document.errors.0 }}</div>
+                    {% endif %}
+                    <div class="form-text">Загрузите документ с описанием товаров</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="id_quantity" class="form-label">Количество *</label>
+                    {{ form.quantity }}
+                    {% if form.quantity.errors %}
+                    <div class="text-danger small">{{ form.quantity.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <hr>
+            
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check-lg"></i> Создать заказ
+            </button>
+            <a href="{% url 'order_list' %}" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const volumeTypeSelect = document.getElementById('volume_type');
+    const singleFields = document.getElementById('single-fields');
+    const multipleFields = document.getElementById('multiple-fields');
+    
+    function toggleFields() {
+        if (volumeTypeSelect.value === 'single') {
+            singleFields.style.display = 'block';
+            multipleFields.style.display = 'none';
+        } else {
+            singleFields.style.display = 'none';
+            multipleFields.style.display = 'block';
+        }
+    }
+    
+    volumeTypeSelect.addEventListener('change', toggleFields);
+    toggleFields();
+});
+</script>
+{% endblock %}
